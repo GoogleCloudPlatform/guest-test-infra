@@ -8,7 +8,7 @@ require (
 	github.com/fatih/color v1.19.0
 	github.com/google/go-containerregistry v0.22.1
 	github.com/onsi/ginkgo v1.16.5
-	github.com/onsi/gomega v1.45.1
+	github.com/onsi/gomega v1.46.0
 	github.com/simonshyu/notary-gcr v0.0.0-20211109021545-380a129b0e83
 	github.com/sirupsen/logrus v1.10.2
 	github.com/vbauerster/mpb v3.4.0+incompatible
