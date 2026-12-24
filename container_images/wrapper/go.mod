@@ -2,7 +2,7 @@ module github.com/GoogleCloudPlatform/compute-image-tools/test-infra/prowjobs/wr
 
 go 1.26.0
 
-require cloud.google.com/go/storage v1.71.1
+require cloud.google.com/go/storage v1.72.0
 
 require (
 	cel.dev/expr v0.25.3 // indirect
