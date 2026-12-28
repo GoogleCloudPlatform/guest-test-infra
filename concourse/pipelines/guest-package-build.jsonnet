@@ -1036,6 +1036,38 @@ local build_guest_agent = buildpackagejob {
     'projects/guest-package-builder/global/images/ubuntu-2404-lts-arm64-((.:build-id))',
   ],
 
+  // Additional images tested by the oslogin CIT suite only (legacy/ESM images
+  // for OpenSSH Include compatibility, pinned RHEL EUS/SAP minors, and partner
+  // distros not included in allCITSuites).
+  local osloginExtraX86Images = [
+    'projects/guest-package-builder/global/images/ubuntu-pro-1804-lts-((.:build-id))',
+    'projects/guest-package-builder/global/images/ubuntu-pro-2004-lts-((.:build-id))',
+    'projects/guest-package-builder/global/images/ubuntu-2204-lts-((.:build-id))',
+    'projects/guest-package-builder/global/images/ubuntu-2604-lts-amd64-((.:build-id))',
+    'projects/guest-package-builder/global/images/almalinux-8-((.:build-id))',
+    'projects/guest-package-builder/global/images/almalinux-9-((.:build-id))',
+    'projects/guest-package-builder/global/images/rhel-9-6-eus-((.:build-id))',
+    'projects/guest-package-builder/global/images/rhel-10-0-eus-((.:build-id))',
+    'projects/guest-package-builder/global/images/rhel-10-0-sap-ha-((.:build-id))',
+    'projects/guest-package-builder/global/images/sles-12-((.:build-id))',
+    'projects/guest-package-builder/global/images/sles-12-sp5-sap-((.:build-id))',
+    'projects/guest-package-builder/global/images/sles-15-sp5-sap-((.:build-id))',
+    'projects/guest-package-builder/global/images/sles-15-sp6-sap-((.:build-id))',
+    'projects/guest-package-builder/global/images/sles-15-sp7-sap-((.:build-id))',
+  ],
+
+  local osloginExtraArm64Images = [
+    'projects/guest-package-builder/global/images/ubuntu-pro-1804-lts-arm64-((.:build-id))',
+    'projects/guest-package-builder/global/images/ubuntu-pro-2004-lts-arm64-((.:build-id))',
+    'projects/guest-package-builder/global/images/ubuntu-2204-lts-arm64-((.:build-id))',
+    'projects/guest-package-builder/global/images/ubuntu-2604-lts-arm64-((.:build-id))',
+    'projects/guest-package-builder/global/images/almalinux-8-arm64-((.:build-id))',
+    'projects/guest-package-builder/global/images/almalinux-9-arm64-((.:build-id))',
+    'projects/guest-package-builder/global/images/rocky-linux-8-arm64-((.:build-id))',
+    'projects/guest-package-builder/global/images/rhel-9-6-eus-arm64-((.:build-id))',
+    'projects/guest-package-builder/global/images/rhel-10-0-eus-arm64-((.:build-id))',
+  ],
+
   // The guest agent has additional testing steps to build derivative images then run CIT against them.
   extra_tasks: [
     {
@@ -1456,10 +1488,114 @@ local build_guest_agent = buildpackagejob {
             gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el9.x86_64.rpm' % [tl.package],
           },
           buildpackageimagetask {
+            image_name: 'sles-15-sp7-sap',
+            source_image: 'projects/suse-sap-cloud/global/images/family/sles-15-sp7-sap',
+            dest_image: 'sles-15-sp7-sap-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el9.x86_64.rpm' % [tl.package],
+          },
+          buildpackageimagetask {
             image_name: 'sles-16',
             source_image: 'projects/suse-cloud/global/images/family/sles-16-0-x86-64',
             dest_image: 'sles-16-((.:build-id))',
             gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el10.x86_64.rpm' % [tl.package],
+          },
+          buildpackageimagetask {
+            image_name: 'ubuntu-2604-lts-amd64',
+            source_image: 'projects/ubuntu-os-cloud/global/images/family/ubuntu-2604-lts-amd64',
+            dest_image: 'ubuntu-2604-lts-amd64-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent_((.:package-version))-g1_amd64.deb' % [tl.package],
+          },
+          buildpackageimagetask {
+            image_name: 'ubuntu-2604-lts-arm64',
+            source_image: 'projects/ubuntu-os-cloud/global/images/family/ubuntu-2604-lts-arm64',
+            dest_image: 'ubuntu-2604-lts-arm64-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent_((.:package-version))-g1_arm64.deb' % [tl.package],
+            machine_type: 'c4a-standard-2',
+            disk_type: 'hyperdisk-balanced',
+            worker_image: 'projects/compute-image-tools/global/images/family/debian-12-worker-arm64',
+            zone: pickZone('ubuntu-2604-lts-arm64'),
+          },
+          buildpackageimagetask {
+            image_name: 'almalinux-8',
+            source_image: 'projects/almalinux-cloud/global/images/family/almalinux-8',
+            dest_image: 'almalinux-8-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el8.x86_64.rpm' % [tl.package],
+          },
+          buildpackageimagetask {
+            image_name: 'almalinux-8-arm64',
+            source_image: 'projects/almalinux-cloud/global/images/family/almalinux-8-arm64',
+            dest_image: 'almalinux-8-arm64-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el8.aarch64.rpm' % [tl.package],
+            machine_type: 'c4a-standard-2',
+            disk_type: 'hyperdisk-balanced',
+            worker_image: 'projects/compute-image-tools/global/images/family/debian-12-worker-arm64',
+            zone: pickZone('almalinux-8-arm64'),
+          },
+          buildpackageimagetask {
+            image_name: 'almalinux-9',
+            source_image: 'projects/almalinux-cloud/global/images/family/almalinux-9',
+            dest_image: 'almalinux-9-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el9.x86_64.rpm' % [tl.package],
+          },
+          buildpackageimagetask {
+            image_name: 'almalinux-9-arm64',
+            source_image: 'projects/almalinux-cloud/global/images/family/almalinux-9-arm64',
+            dest_image: 'almalinux-9-arm64-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el9.aarch64.rpm' % [tl.package],
+            machine_type: 'c4a-standard-2',
+            disk_type: 'hyperdisk-balanced',
+            worker_image: 'projects/compute-image-tools/global/images/family/debian-12-worker-arm64',
+            zone: pickZone('almalinux-9-arm64'),
+          },
+          buildpackageimagetask {
+            image_name: 'rocky-linux-8-arm64',
+            source_image: 'projects/rocky-linux-cloud/global/images/family/rocky-linux-8-arm64',
+            dest_image: 'rocky-linux-8-arm64-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el8.aarch64.rpm' % [tl.package],
+            machine_type: 'c4a-standard-2',
+            disk_type: 'hyperdisk-balanced',
+            worker_image: 'projects/compute-image-tools/global/images/family/debian-12-worker-arm64',
+            zone: pickZone('rocky-linux-8-arm64'),
+          },
+          buildpackageimagetask {
+            image_name: 'rhel-9-6-eus',
+            source_image: 'projects/rhel-cloud/global/images/family/rhel-9-6-eus',
+            dest_image: 'rhel-9-6-eus-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el9.x86_64.rpm' % [tl.package],
+          },
+          buildpackageimagetask {
+            image_name: 'rhel-9-6-eus-arm64',
+            source_image: 'projects/rhel-cloud/global/images/family/rhel-9-6-eus-arm64',
+            dest_image: 'rhel-9-6-eus-arm64-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el9.aarch64.rpm' % [tl.package],
+            machine_type: 'c4a-standard-2',
+            disk_type: 'hyperdisk-balanced',
+            worker_image: 'projects/compute-image-tools/global/images/family/debian-12-worker-arm64',
+            zone: pickZone('rhel-9-6-eus-arm64'),
+          },
+          buildpackageimagetask {
+            image_name: 'rhel-10-0-eus',
+            source_image: 'projects/rhel-cloud/global/images/family/rhel-10-0-eus',
+            dest_image: 'rhel-10-0-eus-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el10.x86_64.rpm' % [tl.package],
+            worker_image: 'projects/compute-image-tools/global/images/family/debian-12-worker',
+          },
+          buildpackageimagetask {
+            image_name: 'rhel-10-0-eus-arm64',
+            source_image: 'projects/rhel-cloud/global/images/family/rhel-10-0-eus-arm64',
+            dest_image: 'rhel-10-0-eus-arm64-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el10.aarch64.rpm' % [tl.package],
+            machine_type: 'c4a-standard-2',
+            disk_type: 'hyperdisk-balanced',
+            worker_image: 'projects/compute-image-tools/global/images/family/debian-12-worker-arm64',
+            zone: pickZone('rhel-10-0-eus-arm64'),
+          },
+          buildpackageimagetask {
+            image_name: 'rhel-10-0-sap-ha',
+            source_image: 'projects/rhel-sap-cloud/global/images/family/rhel-10-0-sap-ha',
+            dest_image: 'rhel-10-0-sap-ha-((.:build-id))',
+            gcs_package_path: 'gs://gcp-guest-package-uploads/%s/google-guest-agent-((.:package-version))-g1.el10.x86_64.rpm' % [tl.package],
+            worker_image: 'projects/compute-image-tools/global/images/family/debian-12-worker',
           },
         ],
       },
@@ -1470,17 +1606,29 @@ local build_guest_agent = buildpackagejob {
         limit: 60,
         steps: std.flattenArrays([
           [
+            // Batch oslogin CIT runs into amd64 and arm64 tasks with parallel_count=2
+            // (matching build_and_upload_oslogin) so a single manager process
+            // round-robins across oslogin-cit's shared 2FA test user pool.
             cloudimageteststask(
               package=tl.package,
-              suffix=imageFamily(img) + '-oslogin',
-              images=[img],
+              suffix='oslogin-amd64',
+              images=x86ImagesToTest + x86PartnerImagesToTest + osloginExtraX86Images,
               tests=['oslogin'],
               project='oslogin-cit',
-              zones=['us-central1-a'],
+              zones=['us-central1-a', 'us-central1-b', 'us-central1-f'],
               timeout=null,
-              parallel_count=1
-            )
-            for img in x86ImagesToTest
+              parallel_count=2
+            ),
+            cloudimageteststask(
+              package=tl.package,
+              suffix='oslogin-arm64',
+              images=arm64ImagesToTest + osloginExtraArm64Images,
+              tests=['oslogin'],
+              project='oslogin-cit',
+              zones=['us-central1-a', 'us-central1-b', 'us-central1-f'],
+              timeout=null,
+              parallel_count=2
+            ),
           ],
           [
             cloudimageteststask(
